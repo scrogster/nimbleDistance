@@ -127,7 +127,7 @@ lines(x=0:100, y=dHR(0:100, mean(samples[,"b"]), mean(samples[,"sigma"]), point=
 
 ## Point transect distance sampling
 
-Next, we turn to an analysis of distance sampling data collected at points. The Savannah Sparrow *(Passerculus sandwichensis)* data set (Knopf et al. 1988) provided in the *Distance* package provides a useful example. First, we analyse this data set using package *Distance* to obtain a maximum likelihood estimate of the scale parameter (sigma) of the half-normal detection function: 
+Next, we turn to an analysis of distance sampling data collected at points. The Savannah Sparrow *(Passerculus sandwichensis)* data set (Knopf et al. 1988) included in the *Distance* package provides a useful example. First, we analyse this data set using package *Distance* to obtain a maximum likelihood estimate of the scale parameter (sigma) of the half-normal detection function: 
 
 ```{r Distance_point, fig.height=3.5, fig.width=7, fig.cap="Figure 4. Detection distances for Savannah Sparrow point surveys.", cache=TRUE}
 data(Savannah_sparrow_1980)
