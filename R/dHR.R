@@ -128,39 +128,41 @@ dHR_V <- nimbleFunction(
 	run = function(x = double(1),
 								 b = double(0),
 								 sigma = double(0),
-								 Xmax = double(0, default=100),
+								 Xmax = double(0, default = 100),
 								 point = double(0, default = 0),
 								 log = double(0, default = 0)) {
 		returnType(double(0))
-    integral = RintegralHR(b, sigma, 0, Xmax, point)
-		# evaluate hazard rate function at x
-    if(point==0) {p<-1-exp(-(x/sigma)^(-b)) } else  #line transects
-                 {p <- x*(1-exp(-(x/sigma)^(-b))) } #points
-		L<-p/integral
-		LL<-sum(log(L))
-		if(log) return(LL)
+		integral <- RintegralHR(b, sigma, 0, Xmax, point)
+		if (point == 0) {
+			p <- 1 - exp(-(x / sigma)^(-b))
+		} else {
+			p <- x * (1 - exp(-(x / sigma)^(-b)))
+		}
+		L <- p / integral
+		LL <- sum(log(L))
+		if (log) return(LL)
 		else return(exp(LL))
 	},
-	buildDerivs=FALSE
+	buildDerivs = FALSE
 )
 #' @rdname dHR
 #' @export
-rHR_V<- nimbleFunction(
+rHR_V <- nimbleFunction(
 	run = function(n = integer(),
 								 b = double(0),
 								 sigma = double(0),
-								 Xmax  = double(0, default=100),
-								 point = logical(0, default = 0)) {
+								 Xmax = double(0, default = 100),
+								 point = double(0, default = 0)) { # <-- Changed from logical(0) to double(0)
 		returnType(double(1))
-		out<-numeric(n)
-		for(i in 1:n) {
-		k<-0
-		while(k==0){
-			xrand<-runif(1, 0, Xmax)
-			p <- 1-exp(-(xrand/sigma)^(-b))
-			k=rbinom(1, 1, p)
-		}
-		out[i]<-xrand
+		out <- numeric(n)
+		for (i in 1:n) {
+			k <- 0
+			while (k == 0) {
+				xrand <- runif(1, 0, Xmax)
+				p <- 1 - exp(-(xrand / sigma)^(-b))
+				k <- rbinom(1, 1, p)
+			}
+			out[i] <- xrand
 		}
 		return(out)
 	}

@@ -28,5 +28,5 @@ Collate:
   dHN_binned.R
   nimble_functions.R
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2
