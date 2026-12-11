@@ -71,7 +71,8 @@ params <- c("sigma")
 #generate some MCMC samples
 samples <- nimbleMCMC(
 code = distCodeV,
-constants = list(y=y, nind=nind), ## the distance data
+constants = list(nind=nind), ## the distance data
+data = list(y=y),
 inits = inits,
 monitors = params,
 niter = 5000,
@@ -105,13 +106,13 @@ params <- c("sigma", "b")
 #generate some MCMC samples
 samples <- nimbleMCMC(
 code = distCodeV,
-constants = list(y=y, nind=nind), ## the distance data
+data = list(y=y),  ## the distance data
 inits = inits,
 monitors = params,
 niter = 5000,
 nburnin = 1000)
 
-par(mar=c(4,4, 2, 1))
+
 layout(matrix(1:4, nrow=2, byrow=TRUE))
 #histograms
 hist(samples[,"sigma"], col="red", breaks=100, xlab=expression(paste(sigma)), main="", border=NA, las=1)
@@ -123,6 +124,8 @@ plot(wren.hr, lwd=2, las=1)
 lines(x=0:100, y=dHR(0:100, mean(samples[,"b"]), mean(samples[,"sigma"]), point=0)/
         dHR(0, mean(samples[,"b"]), mean(samples[,"sigma"]), point=0),
       col="red")
+plot(samples[,1], type="l", col="red", ylim=c(0, 100), ylab="Value", xlab="i")
+lines(samples[,2], col="blue")
 ```
 
 ## Point transect distance sampling
@@ -157,7 +160,8 @@ params <- c("sigma")
 #generate some MCMC samples
 samples <- nimbleMCMC(
 	code = distCodeV,
-	constants = list(y=y, nind=nind), ## the distance data
+	constants = list(nind=nind), ## the distance data
+	data = list(y=y),
 	inits = inits,
 	monitors = params,
 	niter = 5000,
