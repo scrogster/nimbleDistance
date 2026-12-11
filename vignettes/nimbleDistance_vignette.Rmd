@@ -39,11 +39,11 @@ By way of example, we analyse line-transect collected from a population of the W
 library(Distance)
 library(mrds)
 library(nimbleDistance)
-data(wren_lt)
 ```
 
 First, we fit simple half-normal and hazard-rate distance models to the wren data using package *Distance*.
 ```{r simple_fit}
+data(wren_lt)
 wren.hn <- ds(data=wren_lt, key="hn", adjustment=NULL)
 wren.hr <- ds(data=wren_lt, key="hr", adjustment=NULL)
 ```
