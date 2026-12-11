@@ -43,6 +43,7 @@ library(nimble)
 dHN(x = 20, sigma = 40, Xmax = 100)
 dHN(x = 20, sigma = 40, Xmax = 100, point = 1)
 
+set.seed(7283)
 N <- 1000
 true_y <- runif(N, 0, 100)
 sigma_true <- 40

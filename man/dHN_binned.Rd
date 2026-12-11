@@ -38,6 +38,7 @@ models.
 \examples{
 #direct invocation of functions from R to evaluate the likelihood
 dHN_binned_V(x=c(20, 21, 41, 66),  sigma=40, breaks=seq(0, 100, by=25), Xmax=100)
+set.seed(4417)
 N=1000
 true_y<-runif(N, 0, 100)
 #half normal truth
@@ -52,7 +53,7 @@ y<-true_y[detect==1 & true_y<Xmax]
 nind<-length(y)
 hist(y, breaks=20)
 distCodeV<-nimbleCode({
- y[1:nind]~dHN_V(sigma, Xmax=100, point=0)
+ y[1:nind]~dHN_binned_V(sigma, Xmax=60, point=0, breaks=br[1:4])
  sigma~dunif(10, 70)
  })
 
@@ -63,8 +64,8 @@ params <- c("sigma")
 #generate some MCMC samples
 samples <- nimbleMCMC(
 code = distCodeV,
-data=list(y=y, br=seq(0, 100, by=20)),
-constants = list(nind=nind),
+data=list(y=y),
+constants = list(nind=nind, br=seq(0, 60, by=20)),
 inits = inits,
 monitors = params,
 niter = 5000,

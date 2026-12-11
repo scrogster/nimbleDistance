@@ -21,6 +21,7 @@
 #' @examples
 #' #direct invocation of functions from R to evaluate the likelihood
 #' dHN_binned_V(x=c(20, 21, 41, 66),  sigma=40, breaks=seq(0, 100, by=25), Xmax=100)
+#'set.seed(4417)
 #'N=1000
 #'true_y<-runif(N, 0, 100)
 #'#half normal truth
@@ -35,7 +36,7 @@
 #'nind<-length(y)
 #'hist(y, breaks=20)
 #'	distCodeV<-nimbleCode({
-#'  y[1:nind]~dHN_V(sigma, Xmax=100, point=0)
+#'  y[1:nind]~dHN_binned_V(sigma, Xmax=60, point=0, breaks=br[1:4])
 #'  sigma~dunif(10, 70)
 #'  })
 #'
@@ -46,8 +47,8 @@
 #'#generate some MCMC samples
 #'samples <- nimbleMCMC(
 #'	code = distCodeV,
-#'	data=list(y=y, br=seq(0, 100, by=20)),
-#'	constants = list(nind=nind),
+#'	data=list(y=y),
+#'	constants = list(nind=nind, br=seq(0, 60, by=20)),
 #'	inits = inits,
 #'	monitors = params,
 #'	niter = 5000,
@@ -64,7 +65,7 @@ dHN_binned<- nimbleFunction(
 								 Xmax = double(0, default=100),  #right truncation distance
 								 breaks=double(1),  #vector of breaks
 								 point = integer(0, default=0), #1 for point transects, 0 for lines
-								 log = logical(0, default = 0)) {
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(x<0){nimStop("Error: Distance less than zero")}
@@ -128,7 +129,7 @@ dHN_binned_V<- nimbleFunction(
 								 Xmax = double(0, default=100),  #right truncation distance
 								 breaks=double(1),  #vector of breaks
 								 point = integer(0, default=0), #1 for point transects, 0 for lines
-								 log = logical(0, default = 0)) {
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(min(x)<0){nimStop("Error: Distance less than zero")}
