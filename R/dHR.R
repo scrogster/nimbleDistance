@@ -54,17 +54,18 @@
 #'#generate some MCMC samples
 #'samples <- nimbleMCMC(
 #'	code = distCodeV,
-#'	constants = list(y=y, nind=nind), ## the distance data
+#'	constants = list(nind=nind), ## the distance data
+#'	data=list(y=y),
 #'	inits = inits,
 #'	monitors = params,
-#'	niter = 1000,
+#'	niter = 2000,
 #'	nburnin = 500)
 #'
 #'hist(samples[,"sigma"], col="red", xlab="sigma")
 #'abline(v=sigma_true, col="blue", lwd=2)
 #'hist(samples[,"b"], col="red", xlab="b")
 #'abline(v=b_true, col="blue", lwd=2)
-#'hist(y, freq=FALSE)
+
 
 #helper functions for computing the integrals of the Hazard Rate distance function
 #' @export
@@ -79,6 +80,32 @@ RintegralHR <- nimbleRcall(function(b=double(0), sigma=double(0), Xmin=double(0)
 																		Xmax=double(0), point=double(0)){}, Rfun='integralHR',
 													 returnType = double(0))
 
+# Integral of the hazard-rate function from 0 to Xmax (internal).
+# Closed form via the upper incomplete gamma function, valid for b > 1 (line)
+# and b > 2 (point); otherwise falls back to numerical integration.
+HR_integral <- nimbleFunction(
+	run = function(b = double(0),
+								 sigma = double(0),
+								 Xmax = double(0),
+								 point = double(0)) {
+		returnType(double(0))
+		if((point == 0 & b > 1) | (point == 1 & b > 2)) {
+			cc <- (Xmax/sigma)^(-b)
+			am <- -(1 + point)/b
+			G <- (gamma(1 + am) * pgamma(cc, 1 + am, lower.tail = FALSE) - cc^am * exp(-cc)) / am
+			if(point == 0) {
+				integral <- Xmax - sigma/b * G
+			} else {
+				integral <- Xmax^2/2 - sigma^2/b * G
+			}
+		} else {
+			integral <- RintegralHR(b, sigma, 0, Xmax, point)
+		}
+		return(integral)
+	},
+	buildDerivs = FALSE
+)
+
 #' @rdname dHR
 #' @export
 dHR <- nimbleFunction(
@@ -89,15 +116,16 @@ dHR <- nimbleFunction(
 								 point = double(0, default = 0),
 								 log = double(0, default = 0)) {
 		returnType(double(0))
-    integral = RintegralHR(b, sigma, 0, Xmax, point)
-    if(point==0) {p<-1-exp(-(x/sigma)^(-b)) } else  #line transects
-		             {p <- x*(1-exp(-(x/sigma)^(-b))) } #points
-		L<-p/integral
-		LL<-log(L)
-		if(log) return(LL)
-		else return(L)
+		integral <- HR_integral(b, sigma, Xmax, point)
+		if(point == 0) {
+			p <- 1 - exp(-(x/sigma)^(-b))  #line transects
+		} else {
+			p <- x * (1 - exp(-(x/sigma)^(-b)))  #point transects
+		}
+		if(log) return(log(p) - log(integral))
+		return(p/integral)
 	},
-	buildDerivs=FALSE
+	buildDerivs = FALSE
 )
 
 #' @rdname dHR
@@ -111,9 +139,9 @@ rHR<- nimbleFunction(
 		returnType(double(0))
 		k<-0
 		while(k==0){
-		xrand<-runif(1, 0, Xmax)
-		p <- 1-exp(-(xrand/sigma)^(-b))
-		k=rbinom(1, 1, p)
+			xrand<-runif(1, 0, Xmax)
+			p <- 1-exp(-(xrand/sigma)^(-b))
+			k=rbinom(1, 1, p)
 		}
 		return(xrand)
 	}
@@ -132,14 +160,13 @@ dHR_V <- nimbleFunction(
 								 point = double(0, default = 0),
 								 log = double(0, default = 0)) {
 		returnType(double(0))
-		integral <- RintegralHR(b, sigma, 0, Xmax, point)
+		integral <- HR_integral(b, sigma, Xmax, point)
 		if (point == 0) {
 			p <- 1 - exp(-(x / sigma)^(-b))
 		} else {
 			p <- x * (1 - exp(-(x / sigma)^(-b)))
 		}
-		L <- p / integral
-		LL <- sum(log(L))
+		LL <- sum(log(p)) - length(x) * log(integral)
 		if (log) return(LL)
 		else return(exp(LL))
 	},
@@ -167,4 +194,5 @@ rHR_V <- nimbleFunction(
 		return(out)
 	}
 )
+
 
