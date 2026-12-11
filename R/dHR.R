@@ -66,7 +66,6 @@
 #'hist(samples[,"b"], col="red", xlab="b")
 #'abline(v=b_true, col="blue", lwd=2)
 
-
 #helper functions for computing the integrals of the Hazard Rate distance function
 #' @export
 integralHR <- function(b=5, sigma=30,Xmin,Xmax, point=0){
