@@ -75,17 +75,17 @@ params <- c("sigma", "b", "p_mean")
 #generate some MCMC samples
 samples <- nimbleMCMC(
 code = distCodeV,
-constants = list(y=y, nind=nind), ## the distance data
+constants = list(nind=nind), ## the distance data
+data=list(y=y),
 inits = inits,
 monitors = params,
-niter = 1000,
+niter = 2000,
 nburnin = 500)
 
 hist(samples[,"sigma"], col="red", xlab="sigma")
 abline(v=sigma_true, col="blue", lwd=2)
 hist(samples[,"b"], col="red", xlab="b")
 abline(v=b_true, col="blue", lwd=2)
-hist(y, freq=FALSE)
 }
 \author{
 Michael Scroggie

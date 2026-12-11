@@ -7,13 +7,13 @@
 \alias{rHN_binned_V}
 \title{Half-normal distribution for use in \code{nimble} models}
 \usage{
-dHN_binned(x, sigma, Xmax = 100, breaks, log = 0)
+dHN_binned(x, sigma, Xmax = 100, breaks, point = 0, log = 0)
 
-rHN_binned(n, sigma, Xmax = 100, breaks)
+rHN_binned(n, sigma, Xmax = 100, breaks, point = 0)
 
-dHN_binned_V(x, sigma, Xmax = 100, breaks, log = 0)
+dHN_binned_V(x, sigma, Xmax = 100, breaks, point = 0, log = 0)
 
-rHN_binned_V(n, sigma, Xmax = 100, breaks)
+rHN_binned_V(n, sigma, Xmax = 100, breaks, point = 0)
 }
 \arguments{
 \item{x}{distance observations. either a single value (dHN_binned) or a vector of values (dHN_binned_V)}
@@ -23,6 +23,8 @@ rHN_binned_V(n, sigma, Xmax = 100, breaks)
 \item{Xmax}{right truncation distance for integration of the likelihood function}
 
 \item{breaks}{vector of breakpoints for binning the data}
+
+\item{point}{integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect}
 
 \item{log}{if TRUE, return the log-likelihood}
 
