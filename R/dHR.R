@@ -79,9 +79,17 @@ RintegralHR <- nimbleRcall(function(b=double(0), sigma=double(0), Xmin=double(0)
 																		Xmax=double(0), point=double(0)){}, Rfun='integralHR',
 													 returnType = double(0))
 
-# Integral of the hazard-rate function from 0 to Xmax (internal).
-# Closed form via the upper incomplete gamma function, valid for b > 1 (line)
-# and b > 2 (point); otherwise falls back to numerical integration.
+#' Cumulative detection integral for the hazard-rate function
+#'
+#' Internal helper used by \code{dHR_V}, \code{dHR_binned} and related
+#' functions. Exported so that nimble can find it when compiling them.
+#'
+#' @param b shape of the hazard rate function
+#' @param sigma scale of the hazard rate function
+#' @param Xmax upper limit of integration
+#' @param point 1 for point transects, 0 for lines
+#' @keywords internal
+#' @export
 HR_integral <- nimbleFunction(
 	run = function(b = double(0),
 								 sigma = double(0),
