@@ -84,8 +84,9 @@ hist(samples[,"sigma"], col="red", breaks=40, las=1, xlab=expression(paste(sigma
 abline(v=exp(wren.hn$ddf$par), col="blue", lwd=2) #Distance uses log-scale for parameters
 #fitted distance function
 plot(wren.hn, lwd=2, las=1)
-lines(x=0:100, y=dHN(0:100, mean(samples[,"sigma"]), point=0)/
-                 dHN(0, mean(samples[,"sigma"]), point=0),
+sig_hat <- mean(samples[,"sigma"])
+lines(x=0:100, y=sapply(0:100, dHN, sigma=sig_hat, point=0)/
+                 dHN(0, sig_hat, point=0),
         col="red")
 ```
 
@@ -121,12 +122,46 @@ hist(samples[,"b"], col="red", xlab="b", breaks=100, main="", border=NA, las=1)
 abline(v=exp(wren.hr$ddf$par)[1], col="blue", lwd=2)
 #fitted distance function
 plot(wren.hr, lwd=2, las=1)
-lines(x=0:100, y=dHR(0:100, mean(samples[,"b"]), mean(samples[,"sigma"]), point=0)/
-        dHR(0, mean(samples[,"b"]), mean(samples[,"sigma"]), point=0),
+b_hat <- mean(samples[,"b"])
+sig_hat <- mean(samples[,"sigma"])
+lines(x=0:100, y=sapply(0:100, dHR, b=b_hat, sigma=sig_hat, point=0)/
+        dHR(0, b_hat, sig_hat, point=0),
       col="red")
 plot(samples[,1], type="l", col="red", ylim=c(0, 100), ylab="Value", xlab="i")
 lines(samples[,2], col="blue")
 ```
+
+## Binned distance data
+
+Distances are often recorded in bins rather than as exact values, for example when a sighting bar is used. To illustrate, we group the wren distances into 20 m bins up to 100 m and fit the binned hazard-rate model. Each distance contributes to the bin it falls in, and the bin probabilities are normalised over the breaks.
+
+```{r nimble_hazard_binned, cache=TRUE}
+set.seed(2648)
+y <- wren_lt$distance
+nind <- length(y)
+distCodeBinned <- nimbleCode({
+ y[1:nind] ~ dHR_binned_V(b, sigma, Xmax = 100, point = 0, breaks = br[1:6])
+ sigma ~ dunif(1, 200)
+ b ~ dunif(1, 50)
+ })
+inits <- function() list(sigma=50, b=5)
+params <- c("sigma", "b")
+
+samplesBinned <- nimbleMCMC(
+code = distCodeBinned,
+constants = list(nind=nind, br=seq(0, 100, by=20)),
+data = list(y=y),
+inits = inits,
+monitors = params,
+niter = 5000,
+nburnin = 1000)
+
+c(binned_sigma = mean(samplesBinned[,"sigma"]), binned_b = mean(samplesBinned[,"b"]),
+  exact_sigma = mean(samples[,"sigma"]), exact_b = mean(samples[,"b"]),
+  Distance_sigma = exp(wren.hr$ddf$par)[2], Distance_b = exp(wren.hr$ddf$par)[1])
+```
+
+The binned estimates should be close to those from the exact distances, with a little more uncertainty because the distances within each bin are no longer known.
 
 ## Point transect distance sampling
 
@@ -146,7 +181,7 @@ exp(sasp.hn$ddf$par)  #sigma =20.89
 The analysis using *Distance* yields an estimate of $\hat\sigma =$ `r round(exp(sasp.hn$ddf$par), 2)`. 
 
 Next, we analyse the same data using *nimbleDistance*. Note the use of the argument 'point' in the code to indicate that the distance data were obtained using distance observations at points rather than line transects. 
-```{r nimbleDistance_point}
+```{r nimbleDistance_point, cache=TRUE}
 y<-Savannah_sparrow_1980$distance
 y<-y[!is.na(y)] #drop the NAs
 nind<-length(y)
