@@ -67,18 +67,6 @@
 #'hist(samples[,"b"], col="red", xlab="b")
 #'abline(v=b_true, col="blue", lwd=2)
 
-#helper functions for computing the integrals of the Hazard Rate distance function
-#' @export
-integralHR <- function(b=5, sigma=30,Xmin,Xmax, point=0){
-	Fline <- function(x){1-exp(-(x/sigma)^(-b))} #for line transects
-	Fpoint <- function(x){x*(1-exp(-(x/sigma)^(-b)))} #for point transects
-	if(point==1) {F=Fpoint} else {F=Fline}
-	return(integrate(F,Xmin,Xmax, rel.tol = .Machine$double.eps^0.5)[[1]])
-}
-#' @export
-RintegralHR <- nimbleRcall(function(b=double(0), sigma=double(0), Xmin=double(0),
-																		Xmax=double(0), point = integer(0)){}, Rfun='integralHR',
-													 returnType = double(0))
 
 #' @rdname dHR
 #' @export

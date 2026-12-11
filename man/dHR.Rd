@@ -2,14 +2,11 @@
 % Please edit documentation in R/dHR.R
 \name{dHR}
 \alias{dHR}
-\alias{integralHR}
 \alias{dHR_V}
 \alias{rHR}
 \alias{rHR_V}
 \title{Hazard rate distribution for use in \code{nimble} models}
 \usage{
-integralHR(b = 5, sigma = 30, Xmin, Xmax, point = 0)
-
 dHR(x, b, sigma, Xmax = 100, point = 0, log = 0)
 
 rHR(n, b, sigma, Xmax = 100, point = 0)
@@ -19,21 +16,21 @@ dHR_V(x, b, sigma, Xmax = 100, point = 0, log = 0)
 rHR_V(n, b, sigma, Xmax = 100, point = 0)
 }
 \arguments{
+\item{x}{distance data. either a single value (dHR) or a vector of values (dHR_V)}
+
 \item{b}{shape of the hazard rate function}
 
 \item{sigma}{scale of the hazard rate function}
-
-\item{Xmin}{left truncation distance for integration of the likelihood function}
 
 \item{Xmax}{right truncation distance for integration of the likelihood function}
 
 \item{point}{logical value indicating that point surveys were used rather than line-transects. Defaults to zero.}
 
-\item{x}{distance data. either a single value (dHR) or a vector of values (dHR_V)}
-
 \item{log}{if TRUE, return the log-likelihood}
 
 \item{n}{number of random values to generate}
+
+\item{Xmin}{left truncation distance for integration of the likelihood function}
 }
 \description{
 \code{dHR} and \code{dHR_V} provide hazard-rate detection

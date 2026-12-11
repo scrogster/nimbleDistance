@@ -22,6 +22,7 @@ Depends: R (>= 3.5.0), nimble
 Suggests: Distance, mrds, knitr, rmarkdown
 URL: https://github.com/scrogster/nimbleDistance
 Collate:
+  HR_cumint.R
   dHR.R
   dHN.R
   dHR_binned.R
