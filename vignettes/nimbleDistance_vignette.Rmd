@@ -173,7 +173,7 @@ hist(Savannah_sparrow_1980$distance, xlab="Distance (m)",
 		 main="Savannah sparrow point transects", breaks=12)
 
 sasp.hn <- ds(data=Savannah_sparrow_1980, key="hn", adjustment=NULL,
-							transect="point")
+							transect="point", truncation=80)
 
 exp(sasp.hn$ddf$par)  #sigma =20.89
 ```
