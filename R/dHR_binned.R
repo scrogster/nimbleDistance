@@ -65,14 +65,12 @@ HR_cumint <- nimbleFunction(
 #'
 #'N=500
 #'true_y<-runif(N, 0, 100)
-#hazard rate truth
 #'sigma_true<-40
 #'b_true<- 5
 #'#detection
 #'p_detect<- 1-exp(-(true_y/sigma_true)^(-b_true))
 #'plot(p_detect~true_y, type="p")
 #'detect<-rbinom(N, 1, p_detect)
-#observations
 #'y<-true_y[detect==1]
 #'rug(y, side=1)
 #'nind<-length(y)
@@ -95,7 +93,7 @@ HR_cumint <- nimbleFunction(
 #'	inits = inits,
 #'	monitors = params,
 #'	niter = 5000,
-#'	nburnin = 0)
+#'	nburnin = 1000)
 #'
 #'plot(samples[,"sigma"]~samples[,"b"], type="o", cex=0.5, pch=16, col="#33333333",
 #'		 ylab="sigma", xlab="b")
@@ -122,8 +120,8 @@ HR_cumint <- nimbleFunction(
 #'	constants = list(nind=nind),
 #'	inits = inits,
 #'	monitors = params,
-#'	niter = 500,
-#'	nburnin = 50)
+#'	niter = 5000,
+#'	nburnin = 1000)
 #'plot(samples[,"sigma"]~samples[,"b"], type="p", cex=0.5, pch=16, col="#33333333")
 #'points(x=mean(samples[,"b"]), y=mean(samples[,"sigma"]), pch=16, col="blue")
 #'points(x=b_true, y=sigma_true, col="red", pch=16)

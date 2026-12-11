@@ -72,7 +72,7 @@ constants = list( nind=nind),
 inits = inits,
 monitors = params,
 niter = 5000,
-nburnin = 0)
+nburnin = 1000)
 
 plot(samples[,"sigma"]~samples[,"b"], type="o", cex=0.5, pch=16, col="#33333333",
 	 ylab="sigma", xlab="b")
@@ -99,8 +99,8 @@ data=list(y=y, br=seq(0, 100, by=20)),
 constants = list(nind=nind),
 inits = inits,
 monitors = params,
-niter = 500,
-nburnin = 50)
+niter = 5000,
+nburnin = 1000)
 plot(samples[,"sigma"]~samples[,"b"], type="p", cex=0.5, pch=16, col="#33333333")
 points(x=mean(samples[,"b"]), y=mean(samples[,"sigma"]), pch=16, col="blue")
 points(x=b_true, y=sigma_true, col="red", pch=16)
