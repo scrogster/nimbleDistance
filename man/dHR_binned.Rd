@@ -16,7 +16,7 @@ dHR_binned(x, b, sigma, Xmax = 100, point = 0, breaks, log = 0)
 rHR_binned(n, b, sigma, Xmax = 100, point = 0, breaks)
 }
 \arguments{
-\item{x}{distance data. either a single value (dHR) or a vector of values (dHR_V). As data are binned these
+\item{x}{distance data. either a single value (dHR_binned) or a vector of values (dHR_binned_V). As data are binned these
 can be any values within the bounds of each bin (e.g. a midpoint).}
 
 \item{b}{shape of the hazard rate function}
@@ -25,9 +25,9 @@ can be any values within the bounds of each bin (e.g. a midpoint).}
 
 \item{Xmax}{right truncation distance for integration of the likelihood function}
 
-\item{point}{logical value indicating that point surveys were used rather than line-transects. Defaults to zero.}
+\item{point}{integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect}
 
-\item{breaks}{vector of break points for binning. Typically between zero and Xmax.}
+\item{breaks}{vector of break points for binning. Starts at zero; the last break is the effective truncation distance.}
 
 \item{log}{if TRUE, return the log-likelihood}
 
@@ -40,7 +40,7 @@ models.
 }
 \examples{
 #direct invocation of functions from R to evaluate likelihoods
-dHR_binned_V(x=c(20, 21, 41), b=1, sigma=40, Xmax=100, breaks=seq(0, 100, by=20))
+dHR_binned_V(x=c(20, 21, 41), b=1, sigma=40, Xmax=100, breaks=seq(0, 100, by=20), log=1)
 
 N=500
 true_y<-runif(N, 0, 100)
@@ -110,5 +110,5 @@ title(main="Red=truth, Blue=posterior mean, Grey=samples")
 \author{
 Michael Scroggie
 }
-\keyword{half}
-\keyword{normal.}
+\keyword{hazard}
+\keyword{rate}
