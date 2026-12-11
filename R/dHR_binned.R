@@ -16,7 +16,7 @@ HR_cumint <- nimbleFunction(
 	run = function(X = double(0),
 								 b = double(0),
 								 sigma = double(0),
-								 point = double(0, default = 0)) {
+								 point = integer(0, default = 0)) {
 		returnType(double(0))
 		if(X <= 0) {
 			val <- 0.0
@@ -63,6 +63,7 @@ HR_cumint <- nimbleFunction(
 #' #direct invocation of functions from R to evaluate likelihoods
 #' dHR_binned_V(x=c(20, 21, 41), b=1, sigma=40, Xmax=100, breaks=seq(0, 100, by=20), log=1)
 #'
+#'set.seed(5061)
 #'N=500
 #'true_y<-runif(N, 0, 100)
 #'sigma_true<-40
@@ -134,9 +135,9 @@ dHR_binned_V<- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 point=double(0, default=0),
+								 point = integer(0, default=0),
 								 breaks=double(1),  #vector of breaks
-								 log = logical(0, default = 0)) {
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(min(x)<0){nimStop("Error: Distance less than zero")}
@@ -173,7 +174,7 @@ rHR_binned_V<- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 point=double(0, default=0),
+								 point = integer(0, default=0),
 								 breaks=double(1)) {
 		returnType(double(1))
 		#sample only within the breaks, matching the conditional likelihood
@@ -202,9 +203,9 @@ dHR_binned<- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 point=double(0, default=0),
+								 point = integer(0, default=0),
 								 breaks=double(1),  #vector of breaks
-								 log = logical(0, default = 0)) {
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(x<0){nimStop("Error: Distance less than zero")}
@@ -238,7 +239,7 @@ rHR_binned<- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 point=double(0, default=0),
+								 point = integer(0, default=0),
 								 breaks=double(1)) {
 		returnType(double(0))
 		#sample only within the breaks, matching the conditional likelihood

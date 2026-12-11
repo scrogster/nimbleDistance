@@ -27,6 +27,7 @@
 #' dHR(x=20, b=1, sigma=40, Xmax=100)
 #' dHR(x=20, b=1, sigma=40, Xmax=100, point=1)
 #'
+#'set.seed(8836)
 #'N=500
 #'true_y<-runif(N, 0, 100)
 #'#hazard rate truth
@@ -76,42 +77,8 @@ integralHR <- function(b=5, sigma=30,Xmin,Xmax, point=0){
 }
 #' @export
 RintegralHR <- nimbleRcall(function(b=double(0), sigma=double(0), Xmin=double(0),
-																		Xmax=double(0), point=double(0)){}, Rfun='integralHR',
+																		Xmax=double(0), point = integer(0)){}, Rfun='integralHR',
 													 returnType = double(0))
-
-#' Cumulative detection integral for the hazard-rate function
-#'
-#' Internal helper used by \code{dHR_V}, \code{dHR_binned} and related
-#' functions. Exported so that nimble can find it when compiling them.
-#'
-#' @param b shape of the hazard rate function
-#' @param sigma scale of the hazard rate function
-#' @param Xmax upper limit of integration
-#' @param point 1 for point transects, 0 for lines
-#' @keywords internal
-#' @export
-HR_integral <- nimbleFunction(
-	run = function(b = double(0),
-								 sigma = double(0),
-								 Xmax = double(0),
-								 point = double(0)) {
-		returnType(double(0))
-		if((point == 0 & b > 1) | (point == 1 & b > 2)) {
-			cc <- (Xmax/sigma)^(-b)
-			am <- -(1 + point)/b
-			G <- (gamma(1 + am) * pgamma(cc, 1 + am, lower.tail = FALSE) - cc^am * exp(-cc)) / am
-			if(point == 0) {
-				integral <- Xmax - sigma/b * G
-			} else {
-				integral <- Xmax^2/2 - sigma^2/b * G
-			}
-		} else {
-			integral <- RintegralHR(b, sigma, 0, Xmax, point)
-		}
-		return(integral)
-	},
-	buildDerivs = FALSE
-)
 
 #' @rdname dHR
 #' @export
@@ -120,10 +87,10 @@ dHR <- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0),
 								 Xmax = double(0, default=100),
-								 point = double(0, default = 0),
-								 log = double(0, default = 0)) {
+								 point = integer(0, default = 0),
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
-		integral <- HR_integral(b, sigma, Xmax, point)
+		integral <- HR_cumint(Xmax, b, sigma, point)
 		if(point == 0) {
 			p <- 1 - exp(-(x/sigma)^(-b))  #line transects
 		} else {
@@ -142,7 +109,7 @@ rHR<- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0),
 								 Xmax  = double(0, default=100),
-								 point = double(0, default = 0)) {
+								 point = integer(0, default = 0)) {
 		returnType(double(0))
 		k<-0
 		while(k==0){
@@ -164,10 +131,10 @@ dHR_V <- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0),
 								 Xmax = double(0, default = 100),
-								 point = double(0, default = 0),
-								 log = double(0, default = 0)) {
+								 point = integer(0, default = 0),
+								 log = integer(0, default = 0)) {
 		returnType(double(0))
-		integral <- HR_integral(b, sigma, Xmax, point)
+		integral <- HR_cumint(Xmax, b, sigma, point)
 		if (point == 0) {
 			p <- 1 - exp(-(x / sigma)^(-b))
 		} else {
@@ -186,7 +153,7 @@ rHR_V <- nimbleFunction(
 								 b = double(0),
 								 sigma = double(0),
 								 Xmax = double(0, default = 100),
-								 point = double(0, default = 0)) { # <-- Changed from logical(0) to double(0)
+								 point = integer(0, default = 0)) {
 		returnType(double(1))
 		out <- numeric(n)
 		for (i in 1:n) {

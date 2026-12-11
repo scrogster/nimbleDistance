@@ -42,6 +42,7 @@ models.
 #direct invocation of functions from R to evaluate likelihoods
 dHR_binned_V(x=c(20, 21, 41), b=1, sigma=40, Xmax=100, breaks=seq(0, 100, by=20), log=1)
 
+set.seed(5061)
 N=500
 true_y<-runif(N, 0, 100)
 sigma_true<-40

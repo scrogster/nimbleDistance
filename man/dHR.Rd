@@ -48,6 +48,7 @@ from the corresponding hazard-rate distribution.
 dHR(x=20, b=1, sigma=40, Xmax=100)
 dHR(x=20, b=1, sigma=40, Xmax=100, point=1)
 
+set.seed(8836)
 N=500
 true_y<-runif(N, 0, 100)
 #hazard rate truth
