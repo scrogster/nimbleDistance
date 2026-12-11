@@ -11,6 +11,7 @@
 #' @param sigma scale of the half-normal distribution
 #' @param Xmax right truncation distance for integration of the likelihood function
 #' @param breaks vector of breakpoints for binning the data
+#' @param point integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect
 #' @param log if TRUE, return the log-likelihood
 #' @param n   number of random values to generate
 #'
@@ -58,37 +59,37 @@
 #' @rdname dHN_binned
 #' @export
 dHN_binned<- nimbleFunction(
-	#just use lines rather than transect as POC.
 	run = function(x = double(0),  #scalar distance observation
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
 								 breaks=double(1),  #vector of breaks
+								 point = integer(0, default=0), #1 for point transects, 0 for lines
 								 log = logical(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(x<0){nimStop("Error: Distance less than zero")}
 		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
 		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
-		#compute bin totals
-		nbreaks=length(breaks)
-		nbins=nbreaks-1
-		xtots=numeric(nbins)
-		xtots[1:nbins]<-0
-		nind=1
-		#compute bin totals
-		for(i in 1:nbins){
-			xtots[i]<-x>breaks[i] & x<breaks[i+1]
+		nbins <- length(breaks) - 1
+		#cumulative mass at each break; differences give bin masses
+		#(line: integral of the detection function; point: integral of x times it)
+		Fb <- numeric(length(breaks))
+		if(point == 0) {
+			Fb <- pnorm(breaks / sigma)
+		} else {
+			Fb <- -exp(-breaks * breaks / (2 * sigma * sigma))
 		}
-		#precompute the bin probabilities conditional on sigma and breaks
-		p=numeric(nbins) #store probabilities
-		integral= 2*(pnorm(Xmax, 0, sigma)-0.5) * sqrt(pi/2) * sigma #total area between 0 and Xmax
+		p <- numeric(nbins)
 		for(i in 1:nbins){
-			A1<-2*(pnorm(breaks[i], 0, sigma)-0.5) * sqrt(pi/2) * sigma
-			A2<-2*(pnorm(breaks[i+1], 0, sigma)-0.5) * sqrt(pi/2) * sigma
-			p[i]<-(A2-A1)/integral
+			p[i] <- Fb[i+1] - Fb[i]
 		}
-		# #multinomial log-likelihood for the observed bin counts
-		LL=dmulti(x=xtots, size=1, prob=p, log=TRUE)
+		#condition on detection within the breaks, so probabilities sum to one
+		p <- p / sum(p)
+		#log-probability of the bin containing x (categorical, one observation)
+		LL <- -Inf
+		for(i in 1:nbins){
+			if(x >= breaks[i] & (x < breaks[i+1] | (i == nbins & x == breaks[nbins+1]))) {LL <- log(p[i])}
+		}
 		if(log){ return(LL) } else return(exp(LL))
 	}
 )
@@ -100,19 +101,19 @@ rHN_binned<- nimbleFunction(
 	run = function(n = integer(),
 								 sigma = double(0),
 								 Xmax  = double(0, default=100),
-								 breaks=double(1)) #vector of breaks)
-		{
+								 breaks=double(1), #vector of breaks
+								 point = integer(0, default=0)) {
 		returnType(double(0))
-		out<-numeric(n)
-		point=0 #temporary hard coded until point added to main likelihood
+		#sample only within the breaks, matching the conditional likelihood
+		Xtrunc <- max(breaks)
 		k<-0
 		while(k==0){
-			if(point==0) {xrand<-runif(1, 0, Xmax)} else
-			{randpoint<-runif(2, -Xmax, Xmax)
+			if(point==0) {xrand<-runif(1, 0, Xtrunc)} else
+			{randpoint<-runif(2, -Xtrunc, Xtrunc)
 			xrand<-sqrt(sum(randpoint^2))}
 			p=exp(-(xrand^2)/(2*sigma^2))
 			detect<-rbinom(1, 1, p)
-			k= xrand*detect <Xmax & xrand*detect >0
+			k= xrand*detect <Xtrunc & xrand*detect >0
 		}
 		return(xrand)
 	}
@@ -122,37 +123,40 @@ rHN_binned<- nimbleFunction(
 #' @rdname dHN_binned
 #' @export
 dHN_binned_V<- nimbleFunction(
-	#just use lines rather than transect as POC.
 	run = function(x = double(1),  #vector of distance observation
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
 								 breaks=double(1),  #vector of breaks
+								 point = integer(0, default=0), #1 for point transects, 0 for lines
 								 log = logical(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
 		if(min(x)<0){nimStop("Error: Distance less than zero")}
 		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
 		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
-		#compute bin totals
-		nbreaks=length(breaks)
-		nbins=nbreaks-1
-		xtots=numeric(nbins)
-		xtots[1:nbins]<-0
-		nind=length(x)
-		#compute bin totals
+		nbins <- length(breaks) - 1
+		#bin totals; left edge inclusive so distances on a break are counted
+		xtots <- numeric(nbins)
 		for(i in 1:nbins){
-			xtots[i]<-sum(x>breaks[i] & x<breaks[i+1])
+			xtots[i] <- sum(x >= breaks[i] & x < breaks[i+1])
 		}
-		#precompute the bin probabilities conditional on sigma and breaks
-		p=numeric(nbins) #store probabilities
-		integral= 2*(pnorm(Xmax, 0, sigma)-0.5) * sqrt(pi/2) * sigma #total area between 0 and Xmax
+		#cumulative mass at each break; differences give bin masses
+		Fb <- numeric(length(breaks))
+		if(point == 0) {
+			Fb <- pnorm(breaks / sigma)
+		} else {
+			Fb <- -exp(-breaks * breaks / (2 * sigma * sigma))
+		}
+		p <- numeric(nbins)
 		for(i in 1:nbins){
-			A1<-2*(pnorm(breaks[i], 0, sigma)-0.5) * sqrt(pi/2) * sigma
-			A2<-2*(pnorm(breaks[i+1], 0, sigma)-0.5) * sqrt(pi/2) * sigma
-			p[i]<-(A2-A1)/integral
+			p[i] <- Fb[i+1] - Fb[i]
 		}
-		# #multinomial log-likelihood for the observed bin counts
-		LL=dmulti(x=xtots, size=sum(xtots), prob=p, log=TRUE)
+		#condition on detection within the breaks, so probabilities sum to one
+		p <- p / sum(p)
+		#distances exactly at the last break belong to the last bin
+		xtots[nbins] <- xtots[nbins] + sum(x == breaks[nbins+1])
+		# multinomial log-likelihood for the observed bin counts
+		LL <- dmulti(x=xtots, size=sum(xtots), prob=p, log=TRUE)
 		if(log){ return(LL) } else return(exp(LL))
 	}
 )
@@ -163,20 +167,21 @@ rHN_binned_V<- nimbleFunction(
 	run = function(n = integer(),
 								 sigma = double(0),
 								 Xmax  = double(0, default=100),
-								 breaks=double(1)  #vector of breaks
-								 ) {
+								 breaks=double(1),  #vector of breaks
+								 point = integer(0, default=0)) {
 		returnType(double(1))
+		#sample only within the breaks, matching the conditional likelihood
+		Xtrunc <- max(breaks)
 		out<-numeric(n)
-		point=0 #temporary hard coded until point added to main likelihood
 		for(i in 1:n) {
 			k<-0
 			while(k==0){
-				if(point==0) {xrand<-runif(1, 0, Xmax)} else
-				{randpoint<-runif(2, -Xmax, Xmax)
+				if(point==0) {xrand<-runif(1, 0, Xtrunc)} else
+				{randpoint<-runif(2, -Xtrunc, Xtrunc)
 				xrand<-sqrt(sum(randpoint^2))}
 				p=exp(-(xrand^2)/(2*sigma^2))
 				detect<-rbinom(1, 1, p)
-				k= xrand*detect <Xmax & xrand*detect >0
+				k= xrand*detect <Xtrunc & xrand*detect >0
 			}
 			out[i]<-xrand
 		}
