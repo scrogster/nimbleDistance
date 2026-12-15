@@ -1,3 +1,5 @@
 ^nimbleDistance\.Rproj$
 ^\.Rproj\.user$
 ^doc$
+^scripts$
+^inst/hex\.R$
