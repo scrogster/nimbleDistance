@@ -2,15 +2,16 @@
 #'
 #' \code{dHN_binned_V} provide a half-normal detection
 #' distribution that can be used directly from R or in \code{nimble}
-#' models.
+#' models. The likelihood is conditional on detection within the outermost break;
+#' observations outside the breaks have zero density.
 #'
 #' @aliases dHN_binned dHN_binned_V
 #'
 #' @name dHN_binned
 #' @param x distance observations. either a single value (dHN_binned) or a vector of values (dHN_binned_V)
 #' @param sigma scale of the half-normal distribution
-#' @param Xmax right truncation distance for integration of the likelihood function
-#' @param breaks vector of breakpoints for binning the data
+#' @param Xmax upper bound for the breaks; must be greater than or equal to \code{max(breaks)}
+#' @param breaks vector of breakpoints for binning the data. Starts at zero; the last break is the effective truncation distance.
 #' @param point integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect
 #' @param log if TRUE, return the log-likelihood
 #' @param n   number of random values to generate
@@ -63,14 +64,16 @@ dHN_binned<- nimbleFunction(
 	run = function(x = double(0),  #scalar distance observation
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 breaks=double(1),  #vector of breaks
 								 point = integer(0, default=0), #1 for point transects, 0 for lines
+								 breaks=double(1),  #vector of breaks
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
-		if(x<0){nimStop("Error: Distance less than zero")}
-		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
-		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
+		if(x < 0 | x > max(breaks)) {
+			if(log) return(-Inf) else return(0)
+		}
+		if(max(breaks)>Xmax){nimStop("break greater than Xmax")}
+		if(min(breaks)!=0){nimStop("expect minimum break at zero")}
 		nbins <- length(breaks) - 1
 		#cumulative mass at each break; differences give bin masses
 		#(line: integral of the detection function; point: integral of x times it)
@@ -102,8 +105,8 @@ rHN_binned<- nimbleFunction(
 	run = function(n = integer(),
 								 sigma = double(0),
 								 Xmax  = double(0, default=100),
-								 breaks=double(1), #vector of breaks
-								 point = integer(0, default=0)) {
+								 point = integer(0, default=0),
+								 breaks=double(1)) { #vector of breaks
 		returnType(double(0))
 		#sample only within the breaks, matching the conditional likelihood
 		Xtrunc <- max(breaks)
@@ -127,14 +130,16 @@ dHN_binned_V<- nimbleFunction(
 	run = function(x = double(1),  #vector of distance observation
 								 sigma = double(0), #scalar sigma
 								 Xmax = double(0, default=100),  #right truncation distance
-								 breaks=double(1),  #vector of breaks
 								 point = integer(0, default=0), #1 for point transects, 0 for lines
+								 breaks=double(1),  #vector of breaks
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
-		if(min(x)<0){nimStop("Error: Distance less than zero")}
-		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
-		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
+		if(min(x) < 0 | max(x) > max(breaks)) {
+			if(log) return(-Inf) else return(0)
+		}
+		if(max(breaks)>Xmax){nimStop("break greater than Xmax")}
+		if(min(breaks)!=0){nimStop("expect minimum break at zero")}
 		nbins <- length(breaks) - 1
 		#bin totals; left edge inclusive so distances on a break are counted
 		xtots <- numeric(nbins)
@@ -168,8 +173,8 @@ rHN_binned_V<- nimbleFunction(
 	run = function(n = integer(),
 								 sigma = double(0),
 								 Xmax  = double(0, default=100),
-								 breaks=double(1),  #vector of breaks
-								 point = integer(0, default=0)) {
+								 point = integer(0, default=0),
+								 breaks=double(1)) {  #vector of breaks
 		returnType(double(1))
 		#sample only within the breaks, matching the conditional likelihood
 		Xtrunc <- max(breaks)

@@ -5,6 +5,7 @@
 #' models. The corresponding randomisation routines \code{rHN} and \code{rHN_V}
 #' generate random distances from the corresponding distance-detection distribution
 #' using exact inverse transform sampling.
+#' Distances outside \code{[0, Xmax]} have zero density.
 #'
 #' @aliases dHN dHN_V rHN rHN_V
 #'
@@ -78,6 +79,9 @@ dHN <- nimbleFunction(
 								 point = integer(0, default = 0),
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
+		if(x < 0 | x > Xmax) {
+			if(log) return(-Inf) else return(0)
+		}
 
 		inv_2sigma2 <- 1.0 / (2.0 * sigma * sigma)
 
@@ -124,6 +128,9 @@ dHN_V <- nimbleFunction(
 								 point = integer(0, default = 0),
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
+		if(min(x) < 0 | max(x) > Xmax) {
+			if(log) return(-Inf) else return(0)
+		}
 
 		n <- length(x)
 		inv_2sigma2 <- 1.0 / (2.0 * sigma * sigma)

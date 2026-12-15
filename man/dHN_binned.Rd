@@ -7,24 +7,24 @@
 \alias{rHN_binned_V}
 \title{Half-normal distribution for use in \code{nimble} models}
 \usage{
-dHN_binned(x, sigma, Xmax = 100, breaks, point = 0, log = 0)
+dHN_binned(x, sigma, Xmax = 100, point = 0, breaks, log = 0)
 
-rHN_binned(n, sigma, Xmax = 100, breaks, point = 0)
+rHN_binned(n, sigma, Xmax = 100, point = 0, breaks)
 
-dHN_binned_V(x, sigma, Xmax = 100, breaks, point = 0, log = 0)
+dHN_binned_V(x, sigma, Xmax = 100, point = 0, breaks, log = 0)
 
-rHN_binned_V(n, sigma, Xmax = 100, breaks, point = 0)
+rHN_binned_V(n, sigma, Xmax = 100, point = 0, breaks)
 }
 \arguments{
 \item{x}{distance observations. either a single value (dHN_binned) or a vector of values (dHN_binned_V)}
 
 \item{sigma}{scale of the half-normal distribution}
 
-\item{Xmax}{right truncation distance for integration of the likelihood function}
-
-\item{breaks}{vector of breakpoints for binning the data}
+\item{Xmax}{upper bound for the breaks; must be greater than or equal to \code{max(breaks)}}
 
 \item{point}{integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect}
+
+\item{breaks}{vector of breakpoints for binning the data. Starts at zero; the last break is the effective truncation distance.}
 
 \item{log}{if TRUE, return the log-likelihood}
 
@@ -33,7 +33,8 @@ rHN_binned_V(n, sigma, Xmax = 100, breaks, point = 0)
 \description{
 \code{dHN_binned_V} provide a half-normal detection
 distribution that can be used directly from R or in \code{nimble}
-models.
+models. The likelihood is conditional on detection within the outermost break;
+observations outside the breaks have zero density.
 }
 \examples{
 #direct invocation of functions from R to evaluate the likelihood

@@ -34,6 +34,7 @@ distributions that can be used directly from R or in \code{nimble}
 models. The corresponding randomisation routines \code{rHN} and \code{rHN_V}
 generate random distances from the corresponding distance-detection distribution
 using exact inverse transform sampling.
+Distances outside \code{[0, Xmax]} have zero density.
 }
 \examples{
 
