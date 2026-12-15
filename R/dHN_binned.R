@@ -77,9 +77,10 @@ dHN_binned<- nimbleFunction(
 		nbins <- length(breaks) - 1
 		#cumulative mass at each break; differences give bin masses
 		#(line: integral of the detection function; point: integral of x times it)
+		#(line masses use upper-tail probabilities, which keep far-tail bins accurate)
 		Fb <- numeric(length(breaks))
 		if(point == 0) {
-			Fb <- pnorm(breaks / sigma)
+			Fb <- -pnorm(breaks / sigma, lower.tail = FALSE)
 		} else {
 			Fb <- -exp(-breaks * breaks / (2 * sigma * sigma))
 		}
@@ -147,9 +148,10 @@ dHN_binned_V<- nimbleFunction(
 			xtots[i] <- sum(x >= breaks[i] & x < breaks[i+1])
 		}
 		#cumulative mass at each break; differences give bin masses
+		#(line masses use upper-tail probabilities, which keep far-tail bins accurate)
 		Fb <- numeric(length(breaks))
 		if(point == 0) {
-			Fb <- pnorm(breaks / sigma)
+			Fb <- -pnorm(breaks / sigma, lower.tail = FALSE)
 		} else {
 			Fb <- -exp(-breaks * breaks / (2 * sigma * sigma))
 		}

@@ -82,13 +82,20 @@ dHR <- nimbleFunction(
 			if(log) return(-Inf) else return(0)
 		}
 		integral <- HR_cumint(Xmax, b, sigma, point)
-		if(point == 0) {
-			p <- 1 - exp(-(x/sigma)^(-b))  #line transects
+		# log g(x) = log(1 - exp(-h)), with h = (x/sigma)^(-b). For small h,
+		# 1 - exp(-h) loses precision and eventually rounds to zero, so use
+		# log(h) - h/2 + h^2/24 instead.
+		log_h <- -b * log(x / sigma)
+		h <- exp(log_h)
+		if(h < 1e-4) {
+			log_p <- log_h - h / 2 + h * h / 24
 		} else {
-			p <- x * (1 - exp(-(x/sigma)^(-b)))  #point transects
+			log_p <- log(1 - exp(-h))
 		}
-		if(log) return(log(p) - log(integral))
-		return(p/integral)
+		if(point == 1) log_p <- log_p + log(x)
+		LL <- log_p - log(integral)
+		if(log) return(LL)
+		return(exp(LL))
 	},
 	buildDerivs = FALSE
 )
@@ -134,12 +141,20 @@ dHR_V <- nimbleFunction(
 			if(log) return(-Inf) else return(0)
 		}
 		integral <- HR_cumint(Xmax, b, sigma, point)
-		if (point == 0) {
-			p <- 1 - exp(-(x / sigma)^(-b))
-		} else {
-			p <- x * (1 - exp(-(x / sigma)^(-b)))
+		# Sum log g(x) with the same small-h series used by dHR
+		n <- length(x)
+		sum_log_p <- 0
+		for(i in 1:n) {
+			log_h <- -b * log(x[i] / sigma)
+			h <- exp(log_h)
+			if(h < 1e-4) {
+				sum_log_p <- sum_log_p + log_h - h / 2 + h * h / 24
+			} else {
+				sum_log_p <- sum_log_p + log(1 - exp(-h))
+			}
 		}
-		LL <- sum(log(p)) - length(x) * log(integral)
+		if(point == 1) sum_log_p <- sum_log_p + sum(log(x))
+		LL <- sum_log_p - n * log(integral)
 		if (log) return(LL)
 		else return(exp(LL))
 	},
