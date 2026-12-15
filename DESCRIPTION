@@ -1,5 +1,5 @@
 Package: nimbleDistance
-Title: Functions to Fit Bayesian distance sampling models using nimble
+Title: Functions to Fit Bayesian Distance Sampling Models Using Nimble
 Version: 0.2.0
 Date: 2026-12-10
 Authors@R: 
@@ -15,13 +15,17 @@ Authors@R:
              family = "Miller",
              role = "ctb",
              comment = c(ORCID = "0000-0002-9640-6755")) )
-Description: Functions for Bayesian distance sampling models for use within nimble.
-License: GPL-3
+Description: User-defined nimble distributions and random-number generators
+    for Bayesian half-normal and hazard-rate distance-sampling models. Supports
+    exact and binned distances from line-transect and point-count surveys, with
+    scalar and vectorised likelihoods.
+License: GPL-3 + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 3.5.0), nimble
 Suggests: Distance, mrds, knitr, rmarkdown
 URL: https://github.com/scrogster/nimbleDistance
 Collate:
+  nimbleDistance-package.R
   HR_cumint.R
   dHR.R
   dHN.R

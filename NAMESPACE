@@ -19,3 +19,12 @@ export(rHR)
 export(rHR_V)
 export(rHR_binned)
 export(rHR_binned_V)
+import(nimble)
+importFrom(stats,
+  integrate,
+  pgamma,
+  pnorm,
+  qnorm,
+  rbinom,
+  runif
+)
