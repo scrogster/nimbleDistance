@@ -75,8 +75,9 @@ constants = list(nind=nind), ## the distance data
 data = list(y=y),
 inits = inits,
 monitors = params,
-niter = 5000,
-nburnin = 1000)
+niter = 3000,
+nburnin = 500,
+progressBar = FALSE)
 
 par(mar=c(4,4, 2, 1))
 layout(matrix(1:2, nrow=1))
@@ -104,14 +105,27 @@ distCodeV<-nimbleCode({
 inits <- function() list(sigma=50, b=5)
 params <- c("sigma", "b")
 
-#generate some MCMC samples
-samples <- nimbleMCMC(
-code = distCodeV,
-data = list(y=y),  ## the distance data
-inits = inits,
-monitors = params,
-niter = 5000,
-nburnin = 1000)
+# Joint updates improve sampling efficiency for sigma and b
+# Keep compiled objects local so they are not serialized by knitr's cache
+samples <- local({
+  model <- nimbleModel(
+    code = distCodeV,
+    data = list(y = y),
+    inits = inits()
+  )
+  conf <- configureMCMC(model, monitors = params)
+  conf$removeSamplers(c("sigma", "b"))
+  conf$addSampler(target = c("sigma", "b"), type = "RW_block")
+  mcmc <- buildMCMC(conf)
+  compiled <- compileNimble(model, mcmc)
+
+  runMCMC(
+    compiled$mcmc,
+    niter = 3000,
+    nburnin = 500,
+    progressBar = FALSE
+  )
+})
 
 
 layout(matrix(1:4, nrow=2, byrow=TRUE))
@@ -147,14 +161,26 @@ distCodeBinned <- nimbleCode({
 inits <- function() list(sigma=50, b=5)
 params <- c("sigma", "b")
 
-samplesBinned <- nimbleMCMC(
-code = distCodeBinned,
-constants = list(nind=nind, br=seq(0, 100, by=20)),
-data = list(y=y),
-inits = inits,
-monitors = params,
-niter = 5000,
-nburnin = 1000)
+samplesBinned <- local({
+  model <- nimbleModel(
+    code = distCodeBinned,
+    constants = list(nind = nind, br = seq(0, 100, by = 20)),
+    data = list(y = y),
+    inits = inits()
+  )
+  conf <- configureMCMC(model, monitors = params)
+  conf$removeSamplers(c("sigma", "b"))
+  conf$addSampler(target = c("sigma", "b"), type = "RW_block")
+  mcmc <- buildMCMC(conf)
+  compiled <- compileNimble(model, mcmc)
+
+  runMCMC(
+    compiled$mcmc,
+    niter = 3000,
+    nburnin = 500,
+    progressBar = FALSE
+  )
+})
 
 c(binned_sigma = mean(samplesBinned[,"sigma"]), binned_b = mean(samplesBinned[,"b"]),
   exact_sigma = mean(samples[,"sigma"]), exact_b = mean(samples[,"b"]),
@@ -199,8 +225,9 @@ samples <- nimbleMCMC(
 	data = list(y=y),
 	inits = inits,
 	monitors = params,
-	niter = 5000,
-	nburnin = 1000)
+	niter = 3000,
+	nburnin = 500,
+	progressBar = FALSE)
 
 ```
 
