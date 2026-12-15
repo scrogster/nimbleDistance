@@ -3,7 +3,8 @@
 #'
 #' \code{dHR_binned_V} provides a hazard-rate detection
 #' distribution for binned data that can be used directly from R or in \code{nimble}
-#' models.
+#' models. The likelihood is conditional on detection within the outermost break;
+#' observations outside the breaks have zero density.
 #'
 #' @aliases dHR_binned dHR_binned_V
 #'
@@ -12,7 +13,7 @@
 #' can be any values within the bounds of each bin (e.g. a midpoint).
 #' @param b shape of the hazard rate function
 #' @param sigma scale of the hazard rate function
-#' @param Xmax right truncation distance for integration of the likelihood function
+#' @param Xmax upper bound for the breaks; must be greater than or equal to \code{max(breaks)}
 #' @param breaks vector of break points for binning. Starts at zero; the last break is the effective truncation distance.
 #' @param point integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect
 #' @param log if TRUE, return the log-likelihood
@@ -102,9 +103,11 @@ dHR_binned_V<- nimbleFunction(
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
-		if(min(x)<0){nimStop("Error: Distance less than zero")}
-		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
-		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
+		if(min(x) < 0 | max(x) > max(breaks)) {
+			if(log) return(-Inf) else return(0)
+		}
+		if(max(breaks)>Xmax){nimStop("break greater than Xmax")}
+		if(min(breaks)!=0){nimStop("expect minimum break at zero")}
 		nbins <- length(breaks) - 1
 		#bin totals; left edge inclusive, and distances at the last break go in the last bin
 		xtots <- numeric(nbins)
@@ -170,9 +173,11 @@ dHR_binned<- nimbleFunction(
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
 		#check consistency of breakpoints
-		if(x<0){nimStop("Error: Distance less than zero")}
-		if(max(breaks)>Xmax){nimStop("Error: break greater than Xmax")}
-		if(min(breaks)!=0){nimStop("Error: expect minimum break at zero")}
+		if(x < 0 | x > max(breaks)) {
+			if(log) return(-Inf) else return(0)
+		}
+		if(max(breaks)>Xmax){nimStop("break greater than Xmax")}
+		if(min(breaks)!=0){nimStop("expect minimum break at zero")}
 		nbins <- length(breaks) - 1
 		#cumulative detection integral at each break
 		Fb <- numeric(length(breaks))

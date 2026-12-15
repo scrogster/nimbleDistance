@@ -23,7 +23,7 @@ can be any values within the bounds of each bin (e.g. a midpoint).}
 
 \item{sigma}{scale of the hazard rate function}
 
-\item{Xmax}{right truncation distance for integration of the likelihood function}
+\item{Xmax}{upper bound for the breaks; must be greater than or equal to \code{max(breaks)}}
 
 \item{point}{integer/logical, if 1 use point-transect bin probabilities, if 0 (default) use line-transect}
 
@@ -36,7 +36,8 @@ can be any values within the bounds of each bin (e.g. a midpoint).}
 \description{
 \code{dHR_binned_V} provides a hazard-rate detection
 distribution for binned data that can be used directly from R or in \code{nimble}
-models.
+models. The likelihood is conditional on detection within the outermost break;
+observations outside the breaks have zero density.
 }
 \examples{
 #direct invocation of functions from R to evaluate likelihoods

@@ -29,8 +29,6 @@ rHR_V(n, b, sigma, Xmax = 100, point = 0)
 \item{log}{if TRUE, return the log-likelihood}
 
 \item{n}{number of random values to generate}
-
-\item{Xmin}{left truncation distance for integration of the likelihood function}
 }
 \description{
 \code{dHR} and \code{dHR_V} provide hazard-rate detection
@@ -38,6 +36,7 @@ distributions that can be used directly from R or in \code{nimble}
 models. The corresponding randomisation routines \code{rHR} and \code{rHR_V} generate random distances
 from the corresponding hazard-rate distribution.
 \code{integralHR} is a helper function for computing the integral for the hazard-rate function with the specified parameters.
+Distances outside \code{[0, Xmax]} have zero density.
 }
 \examples{
 

@@ -5,6 +5,7 @@
 #' models. The corresponding randomisation routines \code{rHR} and \code{rHR_V} generate random distances
 #' from the corresponding hazard-rate distribution.
 #' \code{integralHR} is a helper function for computing the integral for the hazard-rate function with the specified parameters.
+#' Distances outside \code{[0, Xmax]} have zero density.
 #'
 #' @aliases dHR dHR_V rHR rHR_V
 #'
@@ -14,7 +15,6 @@
 #' @param sigma scale of the hazard rate function
 #' @param Xmax right truncation distance for integration of the likelihood function
 #' @param point logical value indicating that point surveys were used rather than line-transects. Defaults to zero.
-#' @param Xmin left truncation distance for integration of the likelihood function
 #' @param log if TRUE, return the log-likelihood
 #' @param n   number of random values to generate
 #'
@@ -78,6 +78,9 @@ dHR <- nimbleFunction(
 								 point = integer(0, default = 0),
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
+		if(x < 0 | x > Xmax) {
+			if(log) return(-Inf) else return(0)
+		}
 		integral <- HR_cumint(Xmax, b, sigma, point)
 		if(point == 0) {
 			p <- 1 - exp(-(x/sigma)^(-b))  #line transects
@@ -101,7 +104,12 @@ rHR<- nimbleFunction(
 		returnType(double(0))
 		k<-0
 		while(k==0){
-			xrand<-runif(1, 0, Xmax)
+			if(point == 0) {
+				xrand <- runif(1, 0, Xmax)
+			} else {
+				# Radial distance of a uniform point in a disk
+				xrand <- Xmax * sqrt(runif(1, 0, 1))
+			}
 			p <- 1-exp(-(xrand/sigma)^(-b))
 			k=rbinom(1, 1, p)
 		}
@@ -122,6 +130,9 @@ dHR_V <- nimbleFunction(
 								 point = integer(0, default = 0),
 								 log = integer(0, default = 0)) {
 		returnType(double(0))
+		if(min(x) < 0 | max(x) > Xmax) {
+			if(log) return(-Inf) else return(0)
+		}
 		integral <- HR_cumint(Xmax, b, sigma, point)
 		if (point == 0) {
 			p <- 1 - exp(-(x / sigma)^(-b))
@@ -147,8 +158,12 @@ rHR_V <- nimbleFunction(
 		for (i in 1:n) {
 			k <- 0
 			while (k == 0) {
-				xrand <- runif(1, 0, Xmax)
-				p <- 1 - exp(-(xrand / sigma)^(-b))
+				if(point == 0) {
+					xrand <- runif(1, 0, Xmax)
+				} else {
+					xrand <- Xmax * sqrt(runif(1, 0, 1))
+				}
+				p <- 1-exp(-(xrand / sigma)^(-b))
 				k <- rbinom(1, 1, p)
 			}
 			out[i] <- xrand
