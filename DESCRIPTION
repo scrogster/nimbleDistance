@@ -11,6 +11,7 @@ Authors@R:
      person(given = "David",
              family = "Ramsey",
              role =   "aut"),  
+             comment = c(ORCID = "0000-0002-4839-1245")),
       person(given = "David",
              family = "Miller",
              role = "ctb",
