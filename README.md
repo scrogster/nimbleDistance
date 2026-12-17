@@ -14,6 +14,12 @@ The package is at an early stage of development. Suggestions and contributions a
 remotes::install_github("scrogster/nimbleDistance")
 ```
 
+If you wish to build the vignettes, then use the following code instead. Build time is around 20 minutes.
+
+```r
+remotes::install_github("scrogster/nimbleDistance", build_vignettes=TRUE)
+```
+
 ## Minimal example
 
 ```r
