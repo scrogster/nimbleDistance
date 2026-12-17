@@ -10,7 +10,7 @@ Authors@R:
              comment = c(ORCID = "0000-0001-9441-6565")),
      person(given = "David",
              family = "Ramsey",
-             role =   "aut"),  
+             role =   "aut",  
              comment = c(ORCID = "0000-0002-4839-1245")),
       person(given = "David",
              family = "Miller",
