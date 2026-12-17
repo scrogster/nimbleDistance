@@ -10,7 +10,7 @@ Authors@R:
              comment = c(ORCID = "0000-0001-9441-6565")),
      person(given = "David",
              family = "Ramsey",
-             role =   "aut"),  
+             role =   "aut",  
              comment = c(ORCID = "0000-0002-4839-1245")),
       person(given = "David",
              family = "Miller",
@@ -20,7 +20,7 @@ Description: User-defined nimble distributions and random-number generators
     for Bayesian half-normal and hazard-rate distance-sampling models. Supports
     exact and binned distances from line-transect and point-count surveys, with
     scalar and vectorised likelihoods.
-License: GPL-3 + file LICENSE
+License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 3.5.0), nimble
 Suggests: Distance, mrds, knitr, rmarkdown
